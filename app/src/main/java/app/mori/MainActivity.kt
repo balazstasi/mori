@@ -1,8 +1,6 @@
 package app.mori
 
 import android.accessibilityservice.AccessibilityServiceInfo
-import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -49,14 +47,9 @@ class MainActivity : ComponentActivity() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
     }
 
-    // Android 11 and newer can open Mori's own page. Phones without it get the full list.
+    // Mori's own details page needs a permission only system apps hold, so this opens the full list.
     private fun openAccessibilitySettings() {
-        val service = ComponentName(this, GuardService::class.java).flattenToString()
-        try {
-            startActivity(Intent(ACTION_ACCESSIBILITY_DETAILS).putExtra(Intent.EXTRA_COMPONENT_NAME, service))
-        } catch (e: ActivityNotFoundException) {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        }
+        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
     private fun isServiceEnabled(): Boolean {
@@ -65,9 +58,5 @@ class MainActivity : ComponentActivity() {
             val info = it.resolveInfo.serviceInfo
             info.packageName == packageName && info.name == GuardService::class.java.name
         }
-    }
-
-    private companion object {
-        const val ACTION_ACCESSIBILITY_DETAILS = "android.settings.ACCESSIBILITY_DETAILS_SETTINGS"
     }
 }
