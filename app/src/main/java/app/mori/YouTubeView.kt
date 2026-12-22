@@ -1,8 +1,7 @@
 package app.mori
 
 /**
- * YouTube's view IDs, from other open source blockers and not yet checked on YouTube 21.45
- * (November 2026). YouTube calls Shorts "reels" inside the app.
+ * YouTube's view IDs, checked against YouTube 21.50 (December 2026). YouTube calls Shorts "reels" inside the app.
  */
 object YouTube {
     const val PACKAGE = "com.google.android.youtube"
@@ -17,10 +16,10 @@ object YouTube {
     const val SHORTS_LABEL = "Shorts"
 }
 
-/** The visible views of one YouTube screen, and the rules that read them. */
+/** The visible views of one YouTube screen, and the rules that read them. [window] is YouTube's part of the display. */
 class YouTubeView(
     private val nodes: List<ViewNode>,
-    private val screenHeight: Int,
+    private val window: Box,
 ) {
 
     /** A short fills the screen, whether it came from the Shorts button or a recommendation. */
@@ -28,18 +27,21 @@ class YouTubeView(
 
     /** The short in the middle of the screen, as a key that changes when a swipe brings up another one. */
     fun shortOnScreen(): Int? = nodes.firstOrNull {
-        it.id == YouTube.SHORTS_PAGE && it.box.top <= screenHeight / 2 && it.box.bottom >= screenHeight / 2
+        it.id == YouTube.SHORTS_PAGE && it.box.top <= window.downTo(0.5) && it.box.bottom >= window.downTo(0.5)
     }?.key
+
+    /** The key of the list that pages through shorts, or null when there is none. */
+    fun shortsPager(): Int? = nodes.firstOrNull { it.id == YouTube.SHORTS_PAGER }?.key
 
     /** The Shorts button in the bottom bar. The Shorts shelf on Home has the same label, higher up. */
     fun shortsButton(): ViewNode? = nodes.firstOrNull {
-        it.desc.equals(YouTube.SHORTS_LABEL, ignoreCase = true) && it.box.top > screenHeight * 0.8
+        it.desc.equals(YouTube.SHORTS_LABEL, ignoreCase = true) && it.box.top > window.downTo(0.8)
     }
 
     // Small parts of a short, such as its time bar, stay on other tabs, so only a full-height player counts.
     private fun hasShortsPlayer() = nodes.any { node ->
         val id = node.id
         val isPlayerPart = id == YouTube.SHORTS_PAGER || id.startsWith("reel_player") || id.startsWith("reel_watch")
-        isPlayerPart && node.box.height > screenHeight * 0.6
+        isPlayerPart && node.box.height > window.height * 0.6
     }
 }

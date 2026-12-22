@@ -58,8 +58,15 @@ class Guard {
     private var firstSeen = NO_PAGE
     private var lastSeen = NO_PAGE
     private var lastReturnAt = NEVER
-    private var backedOutOfReel = false
+    private var lastBackAt = NEVER
     private var currentShort: Int? = null
+
+    // The reel viewer the pages belong to. It outlives the visit, so a look at a profile or the
+    // notification shade does not make the reel on screen count as a newly opened one.
+    private var viewer: Int? = null
+    private var sawReelsTab = false
+    private var hadScrollsLeft = false
+    private var openedFromChat = false
 
     fun onLeftApp() {
         screen = null
@@ -76,9 +83,12 @@ class Guard {
         lastTapAt = now
     }
 
-    /** [fromChat] says the reel on screen was opened from a chat. */
-    fun onScreen(seen: Screen, now: Long, fromChat: Boolean = false): Action {
-        if (seen.isReel && reelSince == NEVER) reelSince = now
+    /**
+     * [fromChat] says the reel on screen was opened from a chat. [viewer] is the key of the view
+     * that pages through the reels or shorts.
+     */
+    fun onScreen(seen: Screen, now: Long, fromChat: Boolean = false, viewer: Int? = null): Action {
+        if (seen.isReel) enterReel(viewer, now)
         if (seen != screen) {
             // Screens flicker while they change, so a new screen counts once two looks in a row agree.
             if (seen != candidate) {
@@ -88,7 +98,15 @@ class Guard {
             screen = seen
         }
         candidate = null
-        if (!seen.isReel) endReel()
+        if (seen.isReel) {
+            if (seen == Screen.REELS_TAB) sawReelsTab = true
+            // Comments can hide the reply bar that marks a chat's reel, so seeing it once is enough.
+            openedFromChat = seen == Screen.REEL && (fromChat || openedFromChat)
+            // The day's last reel may be watched to its end. Only the next swipe is stopped.
+            if (scrollsLeft > 0) hadScrollsLeft = true
+        } else {
+            endReel()
+        }
 
         return when (seen) {
             Screen.MESSAGES -> {
@@ -98,26 +116,29 @@ class Guard {
                 Action.None
             }
             Screen.HOME -> if (homeOpen) Action.None else onHome(now)
-            // The Reels tab is a feed of reels, so it is open only while the day's limit has some left.
-            Screen.REELS_TAB -> if (scrollsLeft > 0) Action.None else openMessages(now)
-            Screen.REEL -> if (reelMayPlay(fromChat) || !backOutOfReel()) Action.None else Action.CloseReel
+            // The Reels tab is a feed of reels, so it opens only while the day's limit has some left.
+            Screen.REELS_TAB -> if (hadScrollsLeft) Action.None else openMessages(now)
+            Screen.REEL -> if (reelMayPlay()) Action.None else closeReel(now)
             else -> Action.None
         }
     }
 
-    fun onReelScroll(index: Int, now: Long): Action {
+    /** [viewer] is the key of the view that scrolled, as in [onScreen]. */
+    fun onReelScroll(index: Int, now: Long, viewer: Int? = null): Action {
         if (index < 0) return Action.None
-        if (reelSince == NEVER) reelSince = now
+        enterReel(viewer, now)
         if (now - reelSince < OPENING_MS) {
             // The viewer scrolls itself to the chosen reel while it opens. That is not the user.
             firstSeen = index
             lastSeen = index
             return Action.None
         }
-        // No scroll while opening means the viewer opened on its first page.
+        // No scroll while opening means the viewer opened on its first page. One swipe cannot get
+        // further than the second, so a later page means the opening was missed. Start from there,
+        // because going back to the first page would run past the reel the user opened.
         if (firstSeen == NO_PAGE) {
-            firstSeen = 0
-            lastSeen = 0
+            firstSeen = if (index > 1) index else 0
+            lastSeen = firstSeen
         }
         if (index in firstSeen..lastSeen) return Action.None
         if (scrollsLeft > 0) {
@@ -148,17 +169,22 @@ class Guard {
             currentShort = short
             return Action.CountReel
         }
-        return if (backOutOfReel()) Action.CloseReel else Action.None
+        return closeReel(now)
     }
 
-    /** True once per reel, when the viewer cannot be scrolled back and should be closed instead. */
-    fun backOutOfReel(): Boolean {
-        if (backedOutOfReel) return false
-        backedOutOfReel = true
+    /**
+     * Whether to press Back now to close the viewer. Back can do something else first, such as
+     * return to a short opened earlier, so it may be pressed again once the viewer had time to close.
+     */
+    fun backOutOfReel(now: Long): Boolean {
+        if (now - lastBackAt < BACK_GAP_MS) return false
+        lastBackAt = now
         return true
     }
 
-    private fun reelMayPlay(fromChat: Boolean) = reelsAllowed && (fromChat || !homeOpen || scrollsLeft > 0)
+    private fun closeReel(now: Long): Action = if (backOutOfReel(now)) Action.CloseReel else Action.LookAgain
+
+    private fun reelMayPlay() = reelsAllowed && (openedFromChat || !homeOpen || hadScrollsLeft)
 
     // Messages acts as Instagram's first screen, so going back from it onto Home leaves Instagram.
     // A tap shortly before means the user pressed Home, which only happens when Home is the way to Messages.
@@ -181,18 +207,35 @@ class Guard {
         return Action.OpenMessages
     }
 
-    private fun endReel() {
-        reelSince = NEVER
+    private fun enterReel(viewer: Int?, now: Long) {
+        if (reelSince != NEVER) return
+        if (viewer != null && viewer == this.viewer) {
+            // Back in the same viewer. It is not opening, so every scroll from here on is the user's.
+            reelSince = now - OPENING_MS
+            return
+        }
+        this.viewer = viewer
+        reelSince = now
         firstSeen = NO_PAGE
         lastSeen = NO_PAGE
+    }
+
+    private fun endReel() {
+        reelSince = NEVER
         lastReturnAt = NEVER
-        backedOutOfReel = false
+        lastBackAt = NEVER
         currentShort = null
+        hadScrollsLeft = false
+        openedFromChat = false
+        // The Reels tab keeps its viewer but loads new reels into it, so its pages say nothing later.
+        if (sawReelsTab) viewer = null
+        sawReelsTab = false
     }
 
     companion object {
         const val OPENING_MS = 1_000L
         const val RETURN_GAP_MS = 350L
+        const val BACK_GAP_MS = 2_000L
         const val REDIRECT_GAP_MS = 1_500L
         const val TAP_WINDOW_MS = 1_500L
         const val MAX_REDIRECTS = 3

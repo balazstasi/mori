@@ -5,6 +5,9 @@ data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {
     val width: Int get() = right - left
     val height: Int get() = bottom - top
 
+    /** The y position this [fraction] of the way down the rectangle. */
+    fun downTo(fraction: Double): Double = top + height * fraction
+
     operator fun contains(other: Box): Boolean =
         other.left >= left && other.top >= top && other.right <= right && other.bottom <= bottom
 }

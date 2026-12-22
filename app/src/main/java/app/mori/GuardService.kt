@@ -4,14 +4,14 @@ import android.accessibilityservice.AccessibilityService
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Rect
-import android.hardware.display.DisplayManager
+import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.SystemClock
-import android.util.DisplayMetrics
 import android.util.Log
-import android.view.Display
+import android.view.WindowInsets
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -65,9 +65,14 @@ class GuardService : AccessibilityService() {
         val pkg = event.packageName?.toString() ?: return
         val type = event.eventType
         if (!prefs.guards(pkg)) {
+            if (type != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
             // Another app came up, so the covers have to go.
-            if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && pkg != packageName) {
+            if (pkg != packageName) {
                 worker.post { scheduleEvaluation() }
+                // The guarded app can still be the active window on the first look, and then nothing else asks for another.
+                worker.postDelayed({ scheduleEvaluation() }, SETTLED_MS)
+            } else if (event.className == MainActivity::class.java.name) {
+                worker.post { stopGuarding() }
             }
             return
         }
@@ -125,15 +130,14 @@ class GuardService : AccessibilityService() {
     }
 
     private fun guardInstagram(root: AccessibilityNodeInfo) {
-        val (width, height) = screenSize()
         val snapshot = Snapshot.read(root)
-        val view = InstagramView(snapshot.nodes, width, height)
+        val view = InstagramView(snapshot.nodes, appWindow(root))
         val seen = view.screen()
         val home = prefs.instagramHome
         guard.reelsAllowed = prefs.instagramReels
         guard.scrollsLeft = scrollsLeft(Instagram.PACKAGE)
         guard.homeOpen = home != InstagramHome.OFF
-        val action = guard.onScreen(seen, now(), view.isChatReel())
+        val action = guard.onScreen(seen, now(), view.isChatReel(), view.reelPager())
         when (action) {
             Action.LookAgain -> scheduleEvaluation(LOOK_AGAIN_MS)
             Action.OpenMessages -> {
@@ -149,13 +153,13 @@ class GuardService : AccessibilityService() {
 
     private fun guardYouTube(root: AccessibilityNodeInfo) {
         val snapshot = Snapshot.read(root)
-        val view = YouTubeView(snapshot.nodes, screenSize().second)
+        val view = YouTubeView(snapshot.nodes, appWindow(root))
         val seen = view.screen()
         val now = now()
         guard.reelsAllowed = prefs.youtubeShorts
         guard.scrollsLeft = scrollsLeft(YouTube.PACKAGE)
         guard.homeOpen = false
-        val action = guard.onScreen(seen, now)
+        val action = guard.onScreen(seen, now, viewer = view.shortsPager())
         when (action) {
             Action.LookAgain -> scheduleEvaluation(LOOK_AGAIN_MS)
             Action.CloseReel -> closeReel(R.string.toast_shorts_off)
@@ -169,7 +173,9 @@ class GuardService : AccessibilityService() {
                 Action.CloseReel -> {
                     sayScrollingStopped(YouTube.PACKAGE)
                     performGlobalAction(GLOBAL_ACTION_BACK)
+                    scheduleEvaluation(LOOK_AGAIN_MS)
                 }
+                Action.LookAgain -> scheduleEvaluation(LOOK_AGAIN_MS)
                 else -> Unit
             }
         }
@@ -181,6 +187,7 @@ class GuardService : AccessibilityService() {
     private fun closeReel(message: Int) {
         showToast(message)
         performGlobalAction(GLOBAL_ACTION_BACK)
+        scheduleEvaluation(LOOK_AGAIN_MS)
     }
 
     private fun instagramCovers(view: InstagramView, seen: Screen, home: InstagramHome): List<Cover> = buildList {
@@ -193,6 +200,16 @@ class GuardService : AccessibilityService() {
             seen == Screen.HOME && guard.redirectFailed ->
                 add(Cover(FEED_COVER, view.feedArea(), getString(R.string.cover_home)))
         }
+        if (any { it.key == FEED_COVER }) {
+            view.gapsAroundTabs(bottomAboveButtons()).forEachIndexed { i, gap -> add(Cover("$FEED_COVER gap $i", gap, message = "")) }
+        }
+    }
+
+    /** The bottom of the display, or the top of its Back, Home and Recents buttons, which stay uncovered. */
+    private fun bottomAboveButtons(): Int {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return 0
+        val metrics = getSystemService(WindowManager::class.java).currentWindowMetrics
+        return metrics.bounds.bottom - metrics.windowInsets.getInsets(WindowInsets.Type.tappableElement()).bottom
     }
 
     // The cover swallows swipes, so once the stories scroll away only the Home button brings them back.
@@ -207,7 +224,7 @@ class GuardService : AccessibilityService() {
         val id = pager.viewIdResourceName?.substringAfter(":id/").orEmpty()
         if (!Instagram.isReelPager(id)) return
         guard.scrollsLeft = scrollsLeft(Instagram.PACKAGE)
-        when (val action = guard.onReelScroll(index, now())) {
+        when (val action = guard.onReelScroll(index, now(), pager.hashCode())) {
             Action.CountReel -> countScroll(Instagram.PACKAGE)
             is Action.ReturnToReel -> returnToReel(pager, action.direction)
             else -> Unit
@@ -222,7 +239,7 @@ class GuardService : AccessibilityService() {
         }
         if (pager.performAction(scroll)) {
             sayScrollingStopped(Instagram.PACKAGE)
-        } else if (guard.backOutOfReel()) {
+        } else if (guard.backOutOfReel(now())) {
             performGlobalAction(GLOBAL_ACTION_BACK)
         }
     }
@@ -297,11 +314,10 @@ class GuardService : AccessibilityService() {
     private fun activeRoot(): AccessibilityNodeInfo? = rootInActiveWindow
         ?: windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isActive }?.root
 
-    @Suppress("DEPRECATION")
-    private fun screenSize(): Pair<Int, Int> {
-        val metrics = DisplayMetrics()
-        getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).getRealMetrics(metrics)
-        return metrics.widthPixels to metrics.heightPixels
+    /** The part of the display the app fills: all of it, or its half of a split screen. */
+    private fun appWindow(root: AccessibilityNodeInfo): Box {
+        val area = Rect().also(root::getBoundsInScreen)
+        return Box(area.left, area.top, area.right, area.bottom)
     }
 
     private fun showToast(message: Int) {
@@ -319,6 +335,7 @@ class GuardService : AccessibilityService() {
         const val SHORTS_COVER = "shorts"
         const val EVALUATION_DELAY_MS = 100L
         const val LOOK_AGAIN_MS = 120L
+        const val SETTLED_MS = 600L
         const val TOAST_GAP_MS = 4_000L
         const val NOT_SCHEDULED = -1L
     }

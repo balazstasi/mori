@@ -8,8 +8,9 @@ class YouTubeViewTest {
 
     private val width = 1080
     private val height = 2340
+    private val window = Box(0, 0, width, height)
 
-    private fun viewOf(vararg nodes: ViewNode) = YouTubeView(nodes.toList(), height)
+    private fun viewOf(vararg nodes: ViewNode) = YouTubeView(nodes.toList(), window)
 
     private fun bottomBar() = listOf("Home", "Shorts", "Create", "Subscriptions", "You").mapIndexed { i, label ->
         ViewNode("", Box(i * 216, 2180, (i + 1) * 216, 2300), desc = label)
@@ -35,7 +36,7 @@ class YouTubeViewTest {
 
     @Test
     fun findsTheShortsButtonInTheBottomBar() {
-        val view = YouTubeView(bottomBar(), height)
+        val view = YouTubeView(bottomBar(), window)
         assertEquals(Box(216, 2180, 432, 2300), view.shortsButton()?.box)
     }
 
@@ -43,5 +44,16 @@ class YouTubeViewTest {
     fun theShortsShelfOnHomeIsNotTheButton() {
         val shelf = ViewNode("", Box(40, 900, 400, 960), desc = "Shorts")
         assertNull(viewOf(shelf).shortsButton())
+    }
+
+    @Test
+    fun youTubeInTheTopHalfOfASplitScreen() {
+        val half = Box(0, 0, width, 1160)
+        val button = ViewNode("", Box(216, 1020, 432, 1160), desc = "Shorts")
+        assertEquals(button, YouTubeView(listOf(button), half).shortsButton())
+        val player = ViewNode("reel_recycler", Box(0, 0, width, 1020))
+        val page = ViewNode("reel_player_page_container", Box(0, 0, width, 1020), key = 3)
+        assertEquals(Screen.REEL, YouTubeView(listOf(player, page), half).screen())
+        assertEquals(3, YouTubeView(listOf(player, page), half).shortOnScreen())
     }
 }

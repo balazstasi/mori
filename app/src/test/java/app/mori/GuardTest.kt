@@ -10,9 +10,9 @@ class GuardTest {
     private val guard = Guard()
 
     /** Shows [screen] for two looks in a row, which confirms it, and returns the second answer. */
-    private fun show(screen: Screen, now: Long, fromChat: Boolean = false): Action {
-        assertEquals(Action.LookAgain, guard.onScreen(screen, now, fromChat))
-        return guard.onScreen(screen, now + 100, fromChat)
+    private fun show(screen: Screen, now: Long, fromChat: Boolean = false, viewer: Int? = null): Action {
+        assertEquals(Action.LookAgain, guard.onScreen(screen, now, fromChat, viewer))
+        return guard.onScreen(screen, now + 100, fromChat, viewer)
     }
 
     @Test
@@ -57,8 +57,37 @@ class GuardTest {
     fun theReelsTabOpensWhileTheLimitHasReelsLeft() {
         guard.scrollsLeft = 5
         assertEquals(Action.None, show(Screen.REELS_TAB, 0))
-        guard.scrollsLeft = 0
-        assertEquals(Action.OpenMessages, guard.onScreen(Screen.REELS_TAB, 2_000))
+    }
+
+    @Test
+    fun theLastReelOfTheDayKeepsPlayingInTheReelsTab() {
+        guard.scrollsLeft = 1
+        show(Screen.REELS_TAB, 0)
+        assertEquals(Action.CountReel, guard.onReelScroll(1, 2_000))
+        assertEquals(Action.None, guard.onScreen(Screen.REELS_TAB, 2_100))
+        assertEquals(Action.ReturnToReel(-1), guard.onReelScroll(2, 5_000))
+        assertEquals(Action.None, guard.onScreen(Screen.REELS_TAB, 5_100))
+
+        show(Screen.OTHER, 6_000)
+        assertEquals(Action.OpenMessages, show(Screen.REELS_TAB, 8_000))
+    }
+
+    @Test
+    fun theLastReelOfTheDayKeepsPlayingWithHomeOpen() {
+        guard.homeOpen = true
+        guard.scrollsLeft = 1
+        show(Screen.REEL, 0)
+        assertEquals(Action.CountReel, guard.onReelScroll(1, 2_000))
+        assertEquals(Action.None, guard.onScreen(Screen.REEL, 2_100))
+
+        show(Screen.OTHER, 6_000)
+        assertEquals(Action.CloseReel, show(Screen.REEL, 8_000))
+    }
+
+    @Test
+    fun aChatReelDoesNotOpenTheReelsTab() {
+        show(Screen.REEL, 0, fromChat = true)
+        assertEquals(Action.OpenMessages, show(Screen.REELS_TAB, 1_000))
     }
 
     @Test
@@ -83,10 +112,10 @@ class GuardTest {
     }
 
     @Test
-    fun aReelClosesOnceWhenReelsAreOff() {
+    fun aReelClosesWhenReelsAreOff() {
         guard.reelsAllowed = false
         assertEquals(Action.CloseReel, show(Screen.REEL, 0))
-        assertEquals(Action.None, guard.onScreen(Screen.REEL, 300))
+        assertEquals(Action.LookAgain, guard.onScreen(Screen.REEL, 300))
         show(Screen.OTHER, 1_000)
         assertEquals(Action.CloseReel, show(Screen.REEL, 2_000))
     }
@@ -139,12 +168,64 @@ class GuardTest {
     }
 
     @Test
+    fun comingBackToTheSameReelRemembersIt() {
+        show(Screen.REEL, 0, viewer = 1)
+        guard.onReelScroll(7, 200, viewer = 1)
+        guard.onLeftApp()
+        show(Screen.REEL, 10_000, viewer = 1)
+        // There is no free swipe right after coming back, and the way back ends at the opened reel.
+        assertEquals(Action.ReturnToReel(-1), guard.onReelScroll(8, 10_300, viewer = 1))
+        assertEquals(Action.None, guard.onReelScroll(7, 11_000, viewer = 1))
+        assertEquals(Action.None, guard.onReelScroll(7, 12_000, viewer = 1))
+    }
+
+    @Test
+    fun comingBackToAReelNeverSwipedGivesNoFreeSwipe() {
+        show(Screen.REEL, 0, viewer = 1)
+        show(Screen.OTHER, 5_000)
+        show(Screen.REEL, 10_000, viewer = 1)
+        assertEquals(Action.ReturnToReel(-1), guard.onReelScroll(1, 10_300, viewer = 1))
+    }
+
+    @Test
+    fun anotherViewerIsAnotherReel() {
+        show(Screen.REEL, 0, viewer = 1)
+        guard.onReelScroll(7, 200, viewer = 1)
+        show(Screen.OTHER, 5_000)
+        // The scroll can arrive before the first look at the new screen.
+        assertEquals(Action.None, guard.onReelScroll(3, 9_900, viewer = 2))
+        show(Screen.REEL, 10_000, viewer = 2)
+        assertEquals(Action.None, guard.onReelScroll(3, 12_000, viewer = 2))
+        assertEquals(Action.ReturnToReel(-1), guard.onReelScroll(4, 12_500, viewer = 2))
+    }
+
+    @Test
+    fun theReelsTabStartsOverOnEachVisit() {
+        guard.scrollsLeft = 5
+        show(Screen.REELS_TAB, 0, viewer = 1)
+        guard.onReelScroll(1, 2_000, viewer = 1)
+        show(Screen.OTHER, 5_000)
+        show(Screen.REELS_TAB, 10_000, viewer = 1)
+        assertEquals(Action.CountReel, guard.onReelScroll(1, 12_000, viewer = 1))
+    }
+
+    @Test
+    fun aMissedOpeningDoesNotRunBackToTheFirstReel() {
+        show(Screen.REEL, 0)
+        assertEquals(Action.None, guard.onReelScroll(7, 2_000))
+        assertEquals(Action.ReturnToReel(-1), guard.onReelScroll(8, 2_500))
+        assertEquals(Action.None, guard.onReelScroll(7, 3_000))
+    }
+
+    @Test
     fun aDifferentShortIsCaught() {
         show(Screen.REEL, 0)
         assertEquals(Action.None, guard.onShortShown(7, 200))
         assertEquals(Action.None, guard.onShortShown(7, 2_000))
         assertEquals(Action.CloseReel, guard.onShortShown(9, 2_500))
-        assertEquals(Action.None, guard.onShortShown(11, 3_000))
+        assertEquals(Action.LookAgain, guard.onShortShown(11, 3_000))
+        // Back returned to a short opened earlier, so the player is still there.
+        assertEquals(Action.CloseReel, guard.onShortShown(11, 2_500 + Guard.BACK_GAP_MS))
     }
 
     @Test
@@ -164,6 +245,16 @@ class GuardTest {
         show(Screen.REEL, 10_000)
         assertEquals(Action.None, guard.onShortShown(9, 10_200))
         assertEquals(Action.None, guard.onShortShown(9, 12_000))
+    }
+
+    @Test
+    fun closingTheCommentsGivesNoFreeShort() {
+        show(Screen.REEL, 0, viewer = 1)
+        guard.onShortShown(7, 200)
+        show(Screen.OTHER, 5_000)
+        show(Screen.REEL, 10_000, viewer = 1)
+        assertEquals(Action.None, guard.onShortShown(7, 10_100))
+        assertEquals(Action.CloseReel, guard.onShortShown(9, 10_500))
     }
 
     @Test
@@ -212,6 +303,10 @@ class GuardTest {
         assertEquals(Action.CloseReel, show(Screen.REEL, 0))
         show(Screen.OTHER, 1_000)
         assertEquals(Action.None, show(Screen.REEL, 2_000, fromChat = true))
+        // Its comments cover the reply bar.
+        assertEquals(Action.None, guard.onScreen(Screen.REEL, 3_000, fromChat = false))
+        show(Screen.OTHER, 4_000)
+        assertEquals(Action.CloseReel, show(Screen.REEL, 5_000))
     }
 
     @Test
@@ -229,9 +324,10 @@ class GuardTest {
     }
 
     @Test
-    fun backsOutOfAReelOnlyOnce() {
+    fun givesAReelTimeToCloseBeforeGoingBackAgain() {
         show(Screen.REEL, 0)
-        assertTrue(guard.backOutOfReel())
-        assertFalse(guard.backOutOfReel())
+        assertTrue(guard.backOutOfReel(1_000))
+        assertFalse(guard.backOutOfReel(1_500))
+        assertTrue(guard.backOutOfReel(1_000 + Guard.BACK_GAP_MS))
     }
 }
