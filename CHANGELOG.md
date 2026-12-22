@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.1 (2026-12-22)
+
+### Fixed
+
+- Tapping **Turn on** in the setup card no longer crashes Mori.
+- Instagram's Home is recognized when it is titled "For you" instead of showing the logo, as Instagram 460 can do on opening. The feed used to stay open.
+- The last reel of the daily limit plays to its end. Mori used to leave the Reels tab as soon as it was counted.
+- When Back does not close the Shorts player, for example because it returns to a short opened earlier, Mori presses it again. It used to give up, and scrolling on was then free.
+- Mori remembers which reel you opened when you look at a profile or the notification shade and come back. It used to allow a free swipe, or scroll back past the reel. Closing a short's comments no longer allows a free swipe either.
+- The rules work in split screen, where Mori used to miss Instagram's and YouTube's screens.
+- With **Home** set to Stories or Feed, a reel from a chat stays open when you swipe on it or open its comments.
+- The feed no longer shows around Instagram 460's floating bottom bar while it is covered.
+- Covers no longer stay on screen when you switch from Instagram or YouTube straight to Mori, or when another app shows a pop-up.
+
 ## 0.3.0 (2026-11-18)
 
 ### Changed

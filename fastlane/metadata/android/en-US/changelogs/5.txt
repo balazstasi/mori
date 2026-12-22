@@ -1,0 +1,5 @@
+• The Turn on button in setup no longer crashes Mori.
+• Instagram's feed is covered again when Home is titled "For you".
+• The last reel of the daily limit plays to its end.
+• Swiping on from a short can no longer slip past Mori.
+• The rules work in split screen.

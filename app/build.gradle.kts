@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.balazstasi.mori"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.3.1"
     }
 
     // Release signing reads keystore.properties, which stays out of git. Without it, release builds are unsigned.

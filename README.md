@@ -37,11 +37,11 @@ Each app has its own switch, so you can guard only Instagram, only YouTube, or b
 - Instagram or YouTube from Google Play.
 - Accessibility access for Mori. It is the only permission Mori asks for.
 
-Mori was tested on a Samsung Galaxy S23 FE with Android 16, Instagram 455 and YouTube 21.45.
+Mori was tested on a Samsung Galaxy S23 FE with Android 16 and Instagram 455, and on an Android 15 emulator with Instagram 460 and YouTube 21.50.
 
 ## Install
 
-1. Download `Mori-0.3.0.apk` from [Releases](https://github.com/balazstasi/mori/releases/latest) and open it. If Android asks, allow your browser or file manager to install apps.
+1. Download `Mori-0.3.1.apk` from [Releases](https://github.com/balazstasi/mori/releases/latest) and open it. If Android asks, allow your browser or file manager to install apps.
 2. Open Mori. On Android 13 and newer, tap **App info** in the setup card, open the menu in the top corner and choose **Allow restricted settings**. Android asks for this for every app installed from outside an app store.
 3. Tap **Turn on** and switch on Mori in Accessibility.
 4. Pick what each app allows with its switches and scroll limit.
@@ -50,7 +50,7 @@ The setup card shows a check next to each step once it is done.
 
 Coming from Mori 0.2.1 or older? Version 0.3.0 has a new app ID, so Android cannot update the old app. Uninstall the old Mori first, then install the new one and turn it on again.
 
-To check the download, compare the signing certificate with `apksigner verify --print-certs Mori-0.3.0.apk`. Its SHA-256 digest is:
+To check the download, compare the signing certificate with `apksigner verify --print-certs Mori-0.3.1.apk`. Its SHA-256 digest is:
 
 ```
 ef5abb3ee2479e90062bc21df2f9e96852d1aa532265eeb8304cd465b435b757
@@ -68,7 +68,6 @@ Mori has no internet permission, so it cannot send anything anywhere. It reads t
 - On YouTube, every change of short counts against the daily limit, including going back to one you already saw.
 - You may see the first frame of a reel or short before Mori closes it.
 - With Home set to Stories, the cover swallows swipes too. Once the stories scroll away, the whole feed stays covered until you tap Home.
-- The Explore grid cover and the YouTube swipe handling have not been checked on a device yet.
 
 ## Roadmap
 
