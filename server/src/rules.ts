@@ -6,7 +6,9 @@ export const DAY = 24 * HOUR
 export const RULES = {
   minAmount: 500,
   maxAmount: 10_000,
-  maxDays: 5,
+  /** Card holds last a week, so longer promises charge the saved card instead. */
+  holdDays: 5,
+  longDays: [7, 14, 21, 28],
   /** Stripe does not charge less than this. */
   minCharge: 50,
   /** Mori checks in about every hour. This much silence sends a warning. */
@@ -21,7 +23,13 @@ export const RULES = {
   holdMargin: 6 * HOUR,
   /** A longer gap between timer runs counts as an outage of this server. */
   outageAfter: HOUR / 2,
+  /** Without a hold, stop trying to warn someone this long after the end. */
+  giveUpAfter: 7 * DAY,
+  /** A card nobody made a promise with for this long is forgotten. */
+  forgetCardAfter: 180 * DAY,
 }
+
+export const validDays = (days: number) => (Number.isInteger(days) && days >= 1 && days <= RULES.holdDays) || RULES.longDays.includes(days)
 
 export type Reason = 'quiet' | 'off'
 export type Outcome = 'kept' | 'broken' | 'released' | 'withdrawn'
@@ -104,8 +112,17 @@ const WITHDRAWAL_COUNTRIES = new Set(
   'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB'.split(' '),
 )
 
-/** An unknown country counts as one with the right, so nobody loses it by accident. */
-export const mayWithdraw = (country: string | null) => country === null || WITHDRAWAL_COUNTRIES.has(country)
+/**
+ * When the right to withdraw ends: 14 days after the day of the contract, or with the promise if that
+ * is sooner. A period that would end on a weekend includes the Monday. Null without the right. An
+ * unknown country counts as one with it, so nobody loses it by accident.
+ */
+export function withdrawUntil(country: string | null, startedAt: number, endsAt: number): number | null {
+  if (country !== null && !WITHDRAWAL_COUNTRIES.has(country)) return null
+  let lastDay = startedAt + 14 * DAY
+  while ([0, 6].includes(new Date(lastDay).getUTCDay())) lastDay += DAY
+  return Math.min(lastDay + DAY, endsAt)
+}
 
 /**
  * What someone owes who withdraws from a running promise: the share of the amount for the hours it

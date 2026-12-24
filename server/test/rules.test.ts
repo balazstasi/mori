@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { afterOutage, checkedIn, DAY, HOUR, lastCall, mayWithdraw, nextStep, withdrawalCharge, type Running } from '../src/rules.ts'
+import { afterOutage, checkedIn, DAY, HOUR, lastCall, nextStep, validDays, withdrawalCharge, withdrawUntil, type Running } from '../src/rules.ts'
 
 /** A three-day promise that started at 0, on a card that holds for seven days. */
 const promise = (change: Partial<Running> = {}): Running => ({
@@ -99,7 +99,16 @@ test('withdrawing costs the share of the started hours', () => {
   assert.equal(charge(2000, 3, 4 * DAY), 2000)
 })
 
-test('the right to withdraw depends on the country of the card', () => {
-  for (const country of ['RO', 'DE', 'NO', 'GB', null]) assert.equal(mayWithdraw(country), true)
-  for (const country of ['US', 'CH']) assert.equal(mayWithdraw(country), false)
+test('the right to withdraw depends on the country, and lasts 14 days at most', () => {
+  const friday = Date.UTC(2027, 0, 1, 10)
+  for (const country of ['RO', 'DE', 'NO', 'GB', null]) assert.equal(withdrawUntil(country, friday, friday + 5 * DAY), friday + 5 * DAY)
+  for (const country of ['US', 'CH']) assert.equal(withdrawUntil(country, friday, friday + 5 * DAY), null)
+  assert.equal(withdrawUntil('RO', friday, friday + 28 * DAY), friday + 15 * DAY)
+  // Day 14 is a Saturday, so it includes the Monday.
+  assert.equal(withdrawUntil('RO', friday + DAY, friday + 29 * DAY), friday + 18 * DAY)
+})
+
+test('promises last up to five days or whole weeks', () => {
+  for (const days of [1, 5, 7, 14, 21, 28]) assert.equal(validDays(days), true)
+  for (const days of [0, 6, 8, 35, 2.5, NaN]) assert.equal(validDays(days), false)
 })

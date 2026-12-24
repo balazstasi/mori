@@ -20,12 +20,13 @@ Mori turns off the endless feeds in Instagram and YouTube and leaves the parts y
 
 <b>Promise</b>
 
-• Put money on hold and promise to keep Mori on for up to 5 days. Mori's settings lock until then.
-• Keep your promise and you pay nothing. Switch Mori off or uninstall it and you pay, after a warning by email.
+• Add a card once on a page run by Stripe at no cost, then stake $5 to $100 on keeping Mori on for 1, 3 or 5 days, or 1 to 4 weeks. Mori's switches and limits lock until then.
+• For 1 to 5 days, the amount is put on hold and released if kept. For 1 to 4 weeks, nothing is held, and your saved card is charged if broken.
+• Keep your promise and you pay nothing. Switch Mori off for more than an hour in total, uninstall it, or give up, and Tasisoftware SRL, the company behind Mori, gets the money. Unless you give up, you get an email first with time to turn Mori back on.
 
 <b>Privacy</b>
 
-Mori reads the names, positions and labels of the elements on screen in Instagram and YouTube to tell screens apart, and ignores every other app. None of that leaves your phone. Mori only uses the internet if you make a promise, to report whether it is on. It keeps nothing except its settings and today's scroll counts.
+Mori reads the names, positions and labels of the elements on screen in Instagram and YouTube to tell screens apart, and ignores every other app. None of that leaves your phone. On your phone, it keeps nothing except its settings and today's scroll counts. Mori only uses the internet for Promise, to add a card, make a promise and report whether Mori is on while it runs. Your card number goes only to Stripe, and the server deletes your email and card details when you remove the card or 180 days after your last promise. Without a card or a promise, Mori sends nothing.
 
 <b>Accessibility service</b>
 

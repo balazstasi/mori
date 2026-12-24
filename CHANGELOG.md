@@ -4,11 +4,11 @@
 
 ### Added
 
-- **Promise.** Put $5 to $100 on hold and promise to keep Mori on for 1 to 5 days. Mori's settings lock until then. Keep the promise and the hold is released, break it and you pay Tasisoftware SRL, the company behind Mori. Consumers in the EU, the EEA and the UK can withdraw while it runs and pay for the time used. Builds show it once `mori.promiseUrl` names a promise server.
+- **Promise.** Add a card once on a page run by Stripe, at no cost. Then stake $5 to $100 on keeping Mori on for 1, 3 or 5 days, or 1 to 4 weeks. Mori's switches and limits lock until then. For 1 to 5 days, the amount is put on hold and released if kept; for 1 to 4 weeks, nothing is held and the saved card is charged if broken. Keep the promise and you pay nothing. Break it and Tasisoftware SRL, the company behind Mori, gets the money. EU, EEA and UK consumers can withdraw and pay for the time used. Builds show it once `mori.promiseUrl` names a promise server.
 
 ### Changed
 
-- Mori now has the internet permission. It only uses it while you have a promise.
+- Mori now has the internet permission. It only uses it for Promise, to add a card and make promises.
 
 ## 0.3.1 (2026-12-22)
 

@@ -10,31 +10,47 @@ class PromiseTest {
 
     private val day = 24 * 60 * 60 * 1000L
 
-    private fun parse(status: String, endsAt: String = "null", deadline: String = "null", url: String = "null", withdraw: String = "null") =
-        Promise.parse("""{"status":"$status","amount":2000,"days":3,"ends_at":$endsAt,"reason":null,"deadline":$deadline,"checkout_url":$url,"withdraw_url":$withdraw,"charged":0,"id":"p1","contact":"help@example.com"}""")
+    private fun wallet(card: String, promise: String = "null") =
+        Wallet.parse("""{"card":$card,"promise":$promise,"contact":"help@example.com"}""")
+
+    private val visa = """{"status":"ready","name":"Visa ···· 4242","checkout_url":null}"""
+
+    private fun promise(status: String, endsAt: String = "null", deadline: String = "null", url: String = "null") = wallet(
+        visa,
+        """{"id":"p1","status":"$status","amount":2000,"days":3,"held":true,"ends_at":$endsAt,"reason":null,"deadline":$deadline,
+            "charged":0,"checkout_url":$url,"withdraw_url":null,"pay_url":null}""",
+    ).promise!!
 
     @Test
     fun readsWhatTheServerSends() {
-        val pending = parse("pending", url = "\"https://pay.example\"")
-        assertEquals(Promise(Promise.Status.PENDING, 2000, null, null, "https://pay.example", null, 0, "p1", "help@example.com"), pending)
-        val warned = parse("active", endsAt = "1800000000000", deadline = "1799999999999")
+        val adding = wallet("""{"status":"pending","name":null,"checkout_url":"https://pay.example"}""")
+        assertEquals(Wallet(Card(Card.Status.PENDING, null, "https://pay.example"), null, "help@example.com"), adding)
+        assertEquals(Card(Card.Status.READY, "Visa ···· 4242", null), wallet(visa).card)
+        val pending = promise("pending", url = "\"https://pay.example\"")
+        assertEquals(Promise("p1", Promise.Status.PENDING, 2000, true, null, null, "https://pay.example", null, null, 0), pending)
+        val warned = promise("active", endsAt = "1800000000000", deadline = "1799999999999")
         assertEquals(1_800_000_000_000, warned.endsAt)
         assertEquals(1_799_999_999_999, warned.deadline)
         assertNull(warned.checkoutUrl)
-        assertEquals("https://p.example", parse("active", withdraw = "\"https://p.example\"").withdrawUrl)
     }
 
     @Test
     fun onlyARunningPromiseLocksSettings() {
-        assertTrue(parse("active", endsAt = "${3 * day}").locksSettings(now = day))
-        for (status in listOf("pending", "kept", "broken", "released", "withdrawn", "cancelled")) {
-            assertFalse(status, parse(status, endsAt = "${3 * day}").locksSettings(now = day))
+        assertTrue(promise("active", endsAt = "${3 * day}").locksSettings(now = day))
+        for (status in listOf("pending", "unpaid", "kept", "broken", "released", "withdrawn", "cancelled")) {
+            assertFalse(status, promise(status, endsAt = "${3 * day}").locksSettings(now = day))
         }
     }
 
     @Test
+    fun anUnpaidPromiseIsStillLookedAfter() {
+        for (status in listOf("pending", "active", "unpaid")) assertTrue(status, promise(status).open)
+        for (status in listOf("kept", "broken", "released", "withdrawn", "cancelled")) assertFalse(status, promise(status).open)
+    }
+
+    @Test
     fun settingsUnlockWhenTheServerIsGone() {
-        val promise = parse("active", endsAt = "${3 * day}")
+        val promise = promise("active", endsAt = "${3 * day}")
         assertTrue(promise.locksSettings(now = 5 * day))
         assertFalse(promise.locksSettings(now = 6 * day + 1))
         assertTrue(promise.lost(now = 6 * day + 1))

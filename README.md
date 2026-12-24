@@ -33,7 +33,7 @@ Each app has its own switch, so you can guard only Instagram, only YouTube, or b
 
 ### Promise
 
-For when a switch is too easy to flip. You put $5 to $100 on hold on your card and promise to keep Mori on for 1 to 5 days. Mori's switches and limits lock until then. Keep your promise and the hold is released. Switch Mori off for more than an hour in total, uninstall it, or give up, and Tasisoftware SRL, the company behind Mori, gets the money. Unless you give up yourself, you get an email first and time to turn Mori back on.
+For when a switch is too easy to flip. You add a card once on a page run by Stripe. That costs nothing. Then you stake $5 to $100 on keeping Mori on for 1, 3 or 5 days, or 1 to 4 weeks. Mori's switches and limits lock until then. For 1 to 5 days, the amount is put on hold on your card and released if you keep your promise. For 1 to 4 weeks, nothing is held, and your saved card is charged if you break it. Keep your promise and you pay nothing. Switch Mori off for more than an hour in total, uninstall it, or give up, and Tasisoftware SRL, the company behind Mori, gets the money. Unless you give up yourself, you get an email first and time to turn Mori back on. If your bank refuses the charge, you get a payment link and cannot make a new promise until it is paid. EU, EEA and UK consumers can withdraw and pay for the time used.
 
 The terms are on the promise server at `/terms`, and the server is in [`server/`](server/README.md). Builds without a promise server do not show this feature, and 0.3.1 does not have it yet.
 
@@ -66,7 +66,7 @@ ef5abb3ee2479e90062bc21df2f9e96852d1aa532265eeb8304cd465b435b757
 
 Mori reads the names, positions and labels of the elements on screen in Instagram and YouTube to tell screens apart. None of that leaves your phone. It keeps nothing except its settings and today's scroll counts, on your phone. It ignores every other app.
 
-Mori only uses the internet if you make a promise. Then it tells the promise server the amount and the number of days, and about once an hour whether Mori is on. Your card details and email address go to Stripe, which runs the payment page. The server gets the email address from Stripe to send you warnings, and deletes it when the promise is over. It also keeps the country of your card, which decides whether you have a right to withdraw. Without a promise, Mori sends nothing. Mori 0.3.1 and older have no internet permission at all.
+Mori only uses the internet for Promise, to add a card and make promises. It sends the promise server the amount and the number of days, and about once an hour while a promise runs whether Mori is on. Your card number goes only to Stripe. The server gets your email address from Stripe to send you warnings. It also gets a code that recognizes the same card on another phone, and your card's type, last four digits and country (which decides whether you have a right to withdraw). Your email and card details are deleted when you remove the card, or 180 days after your last promise. Without a card or a promise, Mori sends nothing. Mori 0.3.1 and older have no internet permission at all.
 
 ## Known limitations
 
