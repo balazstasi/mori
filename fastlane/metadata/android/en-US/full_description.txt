@@ -18,10 +18,15 @@ Mori turns off the endless feeds in Instagram and YouTube and leaves the parts y
 • Single reels and shorts can be switched off, so they close as they open.
 • A daily scroll limit per app, from 10 to 300. While some are left, a small counter shows how many you used. Counts start over at midnight.
 
+<b>Promise</b>
+
+• Put money on hold and promise to keep Mori on for up to 5 days. Mori's settings lock until then.
+• Keep your promise and you pay nothing. Switch Mori off or uninstall it and you pay, after a warning by email.
+
 <b>Privacy</b>
 
-Mori has no internet permission, so it cannot send anything anywhere. It reads the names, positions and labels of the elements on screen in Instagram and YouTube to tell screens apart, and ignores every other app. It keeps nothing except its settings and today's scroll counts.
+Mori reads the names, positions and labels of the elements on screen in Instagram and YouTube to tell screens apart, and ignores every other app. None of that leaves your phone. Mori only uses the internet if you make a promise, to report whether it is on. It keeps nothing except its settings and today's scroll counts.
 
 <b>Accessibility service</b>
 
-Mori uses Android's accessibility service to read which screen Instagram or YouTube shows and to cover the feeds. It is the only permission Mori asks for. On Android 13 and newer, allow restricted settings for Mori in App info before turning it on.
+Mori uses Android's accessibility service to read which screen Instagram or YouTube shows and to cover the feeds. It is the only access Mori asks you for. On Android 13 and newer, allow restricted settings for Mori in App info before turning it on.

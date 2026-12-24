@@ -33,11 +33,17 @@ android {
         }
     }
 
+    // Where promises live, see server/README.md. Without an address Mori leaves the feature out.
+    val promiseUrl = providers.gradleProperty("mori.promiseUrl").getOrElse("")
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            // The emulator's name for the computer it runs on, where `npm run dev` listens.
+            buildConfigField("String", "PROMISE_URL", "\"${promiseUrl.ifEmpty { "http://10.0.2.2:8787" }}\"")
         }
         release {
+            buildConfigField("String", "PROMISE_URL", "\"$promiseUrl\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
@@ -54,6 +60,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     dependenciesInfo {
@@ -74,4 +81,6 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.core.ktx)
     testImplementation(libs.junit)
+    // Android's own org.json is only a stub in unit tests.
+    testImplementation(libs.json)
 }

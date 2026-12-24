@@ -1,16 +1,17 @@
 package app.mori
 
-import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.view.accessibility.AccessibilityManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.core.net.toUri
 
 class MainActivity : ComponentActivity() {
 
@@ -32,6 +33,8 @@ class MainActivity : ComponentActivity() {
                     onTurnOn = ::openAccessibilitySettings,
                     onAppInfo = ::openAppInfo,
                     resumes = resumes.intValue,
+                    keeper = PromiseKeeper.get(this),
+                    onOpenPage = ::openPage,
                 )
             }
         }
@@ -39,8 +42,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        serviceOn.value = isServiceEnabled()
+        serviceOn.value = isGuardServiceOn(this)
         resumes.intValue++
+        // Shows a payment that was just made, and answers a warning by email.
+        PromiseKeeper.get(this).checkIn()
     }
 
     private fun openAppInfo() {
@@ -52,11 +57,16 @@ class MainActivity : ComponentActivity() {
         startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
-    private fun isServiceEnabled(): Boolean {
-        val manager = getSystemService(AccessibilityManager::class.java)
-        return manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK).any {
-            val info = it.resolveInfo.serviceInfo
-            info.packageName == packageName && info.name == GuardService::class.java.name
+    private fun openPage(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+        } catch (e: ActivityNotFoundException) {
+            val text = if (url.startsWith("mailto:")) {
+                getString(R.string.promise_no_mail_app, url.removePrefix("mailto:").substringBefore('?'))
+            } else {
+                getString(R.string.promise_no_browser)
+            }
+            Toast.makeText(this, text, Toast.LENGTH_LONG).show()
         }
     }
 }

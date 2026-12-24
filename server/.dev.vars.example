@@ -1,0 +1,8 @@
+# Copy to .dev.vars for `npm run dev`.
+# As it is, it talks to `npm run fake-stripe`. For Stripe's own test mode, remove STRIPE_URL and
+# fill in a test key (sk_test_...), never a live one.
+STRIPE_KEY=sk_test_fake
+STRIPE_URL=http://127.0.0.1:12111
+CONTACT_EMAIL=you@example.com
+# Prints emails to the terminal instead of sending them.
+PRINT_EMAILS=1

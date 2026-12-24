@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Mori</string>
-    <string name="service_description">Keeps Instagram to messages and YouTube Shorts to one at a time. Mori reads which Instagram or YouTube screen is open so it can close Instagram\'s home feed and Reels tab, grey out YouTube\'s Shorts button, and stop you from scrolling past a reel or short you opened. It does not save or send anything it sees, and it has no internet access.</string>
+    <string name="service_description">Keeps Instagram to messages and YouTube Shorts to one at a time. Mori reads which Instagram or YouTube screen is open so it can close Instagram\'s home feed and Reels tab, grey out YouTube\'s Shorts button, and stop you from scrolling past a reel or short you opened. It does not save or send anything it sees. If you make a promise, it reports whether Mori is on, and nothing else.</string>
 
     <string name="tagline">You\'re gonna die soon, don\'t waste it.</string>
 
@@ -34,6 +34,52 @@
     <string name="limit_per_day">%d a day</string>
     <string name="limit_today">Today %1$d/%2$d</string>
     <string name="not_installed">Not installed</string>
+
+    <string name="promise_title">Promise</string>
+    <string name="promise_intro">Put money on hold and promise to keep Mori on. Keep your promise and you pay nothing.</string>
+    <string name="promise_amount">Amount</string>
+    <string name="promise_days">Days</string>
+    <string name="promise_rules">You pay %1$s to Tasisoftware SRL, the company behind Mori, if you:\n• switch Mori off for more than an hour in total\n• uninstall Mori or clear its data\n• keep your phone off or offline and ignore the warning email\n• give up\n\nMori\'s switches and limits stay locked until the end. You must be 18 or older.</string>
+    <string name="promise_terms">Terms and refunds</string>
+    <plurals name="promise_make">
+        <item quantity="one">Hold %1$s for %2$d day</item>
+        <item quantity="other">Hold %1$s for %2$d days</item>
+    </plurals>
+    <string name="promise_not_ready">Turn on Mori and at least one app first.</string>
+    <string name="promise_pending_title">Promise not started</string>
+    <string name="promise_pending">Put %1$s on hold to start. It is not charged.</string>
+    <string name="promise_pay">Continue</string>
+    <string name="promise_cancel">Cancel</string>
+    <string name="promise_active_title">Promise · %1$s on hold</string>
+    <string name="promise_until">Keep Mori on until %1$s.</string>
+    <string name="promise_deadline">Turn on Mori and go online before %1$s, or you pay %2$s.</string>
+    <string name="promise_locked">Switches and limits stay locked until the promise ends.</string>
+    <string name="promise_lost">The promise server does not answer. Your bank releases the hold on its own about a week after it was made.</string>
+    <string name="promise_give_up">Give up</string>
+    <string name="promise_give_up_title">Break your promise?</string>
+    <string name="promise_give_up_text">You pay %1$s right away, and Mori\'s settings unlock.</string>
+    <string name="promise_give_up_confirm">Pay %1$s</string>
+    <string name="promise_keep_going">Keep going</string>
+    <string name="promise_kept_title">You kept your promise</string>
+    <string name="promise_kept">The hold of %1$s is released and you pay nothing. Your bank can take a few days to show it.</string>
+    <string name="promise_broken_title">Promise broken</string>
+    <string name="promise_broken">You paid %1$s. If something went wrong, such as a lost phone, you can ask for it back.</string>
+    <string name="promise_released_title">Promise ended</string>
+    <string name="promise_released">The hold of %1$s is released and you pay nothing.</string>
+    <string name="promise_card_too_short">Your card cannot hold %1$s for long enough, so the hold is released. Try fewer days or another card.</string>
+    <string name="promise_refund">Ask for a refund</string>
+    <string name="promise_refund_subject">Mori promise refund</string>
+    <string name="promise_refund_body">What happened:\n\n\nPromise reference: %1$s</string>
+    <string name="promise_help">Get help</string>
+    <string name="promise_help_subject">Help with my Mori promise</string>
+    <string name="promise_help_body">What do you need help with?\n\n\nPromise reference: %1$s</string>
+    <string name="promise_withdraw">Withdraw from contract here</string>
+    <string name="promise_withdrawn_title">You withdrew from your promise</string>
+    <string name="promise_withdrawn">You paid %1$s for the time it ran, and the rest of the hold is released.</string>
+    <string name="promise_done">Done</string>
+    <string name="promise_failed">That did not work. Check your connection and try again.</string>
+    <string name="promise_no_browser">No browser found to open the page.</string>
+    <string name="promise_no_mail_app">No email app found. Write to %1$s.</string>
 
     <string name="cover_home">The feed is off.</string>
     <string name="cover_stories_gone">The feed is off. Tap Home to get back to the stories.</string>

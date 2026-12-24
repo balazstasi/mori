@@ -1,7 +1,9 @@
 package app.mori
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
 import android.os.Build
@@ -13,10 +15,20 @@ import android.util.Log
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.Toast
 import androidx.core.net.toUri
+
+/** Whether the user turned Mori on in Accessibility. */
+fun isGuardServiceOn(context: Context): Boolean =
+    context.getSystemService(AccessibilityManager::class.java)
+        .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+        .any {
+            val info = it.resolveInfo.serviceInfo
+            info.packageName == context.packageName && info.name == GuardService::class.java.name
+        }
 
 /**
  * Keeps Instagram to messages and YouTube Shorts to one at a time. It reads which screen is showing,
@@ -37,6 +49,7 @@ class GuardService : AccessibilityService() {
     private var app: String? = null
     private lateinit var prefs: Prefs
     private lateinit var overlays: Overlays
+    private lateinit var keeper: PromiseKeeper
 
     private var evaluationDueAt = NOT_SCHEDULED
     private val evaluation = Runnable {
@@ -49,9 +62,12 @@ class GuardService : AccessibilityService() {
         super.onCreate()
         prefs = Prefs(this)
         overlays = Overlays(this)
+        keeper = PromiseKeeper.get(this)
     }
 
     override fun onServiceConnected() {
+        keeper.schedule()
+        keeper.checkIn()
         // A switch changed, so start over: an app turned off loses its covers, one turned on gets a look.
         prefs.onChange {
             worker.post {
@@ -62,6 +78,7 @@ class GuardService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        keeper.checkInIfDue()
         val pkg = event.packageName?.toString() ?: return
         val type = event.eventType
         if (!prefs.guards(pkg)) {
@@ -98,6 +115,12 @@ class GuardService : AccessibilityService() {
     }
 
     override fun onInterrupt() {}
+
+    /** The user turned Mori off. */
+    override fun onUnbind(intent: Intent?): Boolean {
+        keeper.checkInSoon()
+        return super.onUnbind(intent)
+    }
 
     override fun onDestroy() {
         prefs.stopListening()

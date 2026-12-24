@@ -91,6 +91,8 @@ fun SettingsScreen(
     onTurnOn: () -> Unit,
     onAppInfo: () -> Unit,
     resumes: Int,
+    keeper: PromiseKeeper,
+    onOpenPage: (String) -> Unit,
 ) {
     // The surface also sets the text color, so text outside the cards follows dark mode.
     Surface(Modifier.fillMaxSize()) {
@@ -122,6 +124,11 @@ fun SettingsScreen(
 
             SetupCard(serviceOn, onTurnOn, onAppInfo)
 
+            val promise by keeper.promise
+            val now = remember(resumes, promise) { System.currentTimeMillis() }
+            val locked = promise?.locksSettings(now) == true
+            promise?.let { PromiseCard(it, keeper, now, onOpenPage) }
+
             var instagram by remember { mutableStateOf(prefs.instagram) }
             var instagramHome by remember { mutableStateOf(prefs.instagramHome) }
             var instagramReels by remember { mutableStateOf(prefs.instagramReels) }
@@ -130,6 +137,7 @@ fun SettingsScreen(
             AppCard(
                 pkg = Instagram.PACKAGE,
                 name = R.string.instagram,
+                locked = locked,
                 blocked = when {
                     instagramHome == InstagramHome.OFF && withLimit -> R.string.instagram_blocked_with_limit
                     instagramHome == InstagramHome.OFF -> R.string.instagram_blocked
@@ -168,6 +176,7 @@ fun SettingsScreen(
             AppCard(
                 pkg = YouTube.PACKAGE,
                 name = R.string.youtube,
+                locked = locked,
                 blocked = if (youtubeShorts && youtubeLimit > 0) {
                     R.string.youtube_blocked_with_limit
                 } else {
@@ -191,6 +200,10 @@ fun SettingsScreen(
                 },
                 scrolledToday = remember(resumes) { prefs.scrolledToday(YouTube.PACKAGE) },
             )
+
+            if (promise == null && PromiseKeeper.available) {
+                MakePromiseCard(keeper, ready = serviceOn && (instagram || youtube), onOpenPage)
+            }
         }
     }
 }
@@ -259,6 +272,7 @@ private class Feature(val icon: Int, val text: Int)
 private fun AppCard(
     pkg: String,
     name: Int,
+    locked: Boolean,
     blocked: Int,
     option: Feature,
     checked: Boolean,
@@ -299,7 +313,8 @@ private fun AppCard(
                     )
                 }
             }
-            Switch(checked = checked, onCheckedChange = onCheckedChange)
+            // A promise only forbids turning things off.
+            Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = !locked || !checked)
         }
         Spacer(Modifier.height(16.dp))
         // The rules only apply while the app's switch is on, so they fade with it.
@@ -314,11 +329,11 @@ private fun AppCard(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column {
-                home?.invoke(checked)
-                OptionRow(option, optionChecked, enabled = checked, onOptionChange)
+                home?.invoke(checked && !locked)
+                OptionRow(option, optionChecked, enabled = checked && !locked, onOptionChange)
                 // A limit only means something while single reels may open at all.
                 AnimatedVisibility(visible = optionChecked) {
-                    LimitControl(limit, enabled = checked, onLimitChange, scrolledToday)
+                    LimitControl(limit, enabled = checked && !locked, onLimitChange, scrolledToday)
                 }
             }
         }
@@ -407,7 +422,7 @@ private fun FeatureIcon(icon: Int, tint: Color) {
 }
 
 @Composable
-private fun SectionCard(content: @Composable () -> Unit) {
+fun SectionCard(content: @Composable () -> Unit) {
     Card(
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),

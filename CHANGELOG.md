@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Promise.** Put $5 to $100 on hold and promise to keep Mori on for 1 to 5 days. Mori's settings lock until then. Keep the promise and the hold is released, break it and you pay Tasisoftware SRL, the company behind Mori. Consumers in the EU, the EEA and the UK can withdraw while it runs and pay for the time used. Builds show it once `mori.promiseUrl` names a promise server.
+
+### Changed
+
+- Mori now has the internet permission. It only uses it while you have a promise.
+
 ## 0.3.1 (2026-12-22)
 
 ### Fixed

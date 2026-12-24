@@ -11,3 +11,8 @@ captures/
 keystore.properties
 *.jks
 *.keystore
+
+# Promise server
+node_modules/
+.wrangler/
+.dev.vars

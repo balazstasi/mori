@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Only for promises: Mori reports whether it is on while money is on hold. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <!-- The settings screen shows these apps' own icons. -->
     <queries>
         <package android:name="com.instagram.android" />
@@ -35,6 +39,11 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/guard_service" />
         </service>
+
+        <service
+            android:name=".PromiseJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 
 </manifest>

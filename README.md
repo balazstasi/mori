@@ -31,11 +31,17 @@ Instagram opens straight to your messages. To see more, set Instagram's **Home**
 
 Each app has its own switch, so you can guard only Instagram, only YouTube, or both.
 
+### Promise
+
+For when a switch is too easy to flip. You put $5 to $100 on hold on your card and promise to keep Mori on for 1 to 5 days. Mori's switches and limits lock until then. Keep your promise and the hold is released. Switch Mori off for more than an hour in total, uninstall it, or give up, and Tasisoftware SRL, the company behind Mori, gets the money. Unless you give up yourself, you get an email first and time to turn Mori back on.
+
+The terms are on the promise server at `/terms`, and the server is in [`server/`](server/README.md). Builds without a promise server do not show this feature, and 0.3.1 does not have it yet.
+
 ## Requirements
 
 - Android 8.0 or newer. The Material You colors need Android 12 or newer.
 - Instagram or YouTube from Google Play.
-- Accessibility access for Mori. It is the only permission Mori asks for.
+- Accessibility access for Mori. It is the only access Mori asks you for.
 
 Mori was tested on a Samsung Galaxy S23 FE with Android 16 and Instagram 455, and on an Android 15 emulator with Instagram 460 and YouTube 21.50.
 
@@ -58,7 +64,9 @@ ef5abb3ee2479e90062bc21df2f9e96852d1aa532265eeb8304cd465b435b757
 
 ## Privacy
 
-Mori has no internet permission, so it cannot send anything anywhere. It reads the names, positions and labels of the elements on screen in Instagram and YouTube to tell screens apart. It keeps nothing except its settings and today's scroll counts, on your phone. It ignores every other app.
+Mori reads the names, positions and labels of the elements on screen in Instagram and YouTube to tell screens apart. None of that leaves your phone. It keeps nothing except its settings and today's scroll counts, on your phone. It ignores every other app.
+
+Mori only uses the internet if you make a promise. Then it tells the promise server the amount and the number of days, and about once an hour whether Mori is on. Your card details and email address go to Stripe, which runs the payment page. The server gets the email address from Stripe to send you warnings, and deletes it when the promise is over. It also keeps the country of your card, which decides whether you have a right to withdraw. Without a promise, Mori sends nothing. Mori 0.3.1 and older have no internet permission at all.
 
 ## Known limitations
 
@@ -110,6 +118,7 @@ The rules are plain Kotlin and run in unit tests:
 - `GuardService.kt` reads the active app's view tree on a worker thread and carries out what `Guard` decides.
 - `Overlays.kt` draws the covers and the counter.
 - `SettingsScreen.kt` is the settings screen in Jetpack Compose with Material 3.
+- `PromiseKeeper.kt` talks to the promise server, and `PromiseCard.kt` shows the promise. The server's `rules.ts` decides whether a promise was kept.
 
 ## Build from source
 
