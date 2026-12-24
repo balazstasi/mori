@@ -4,13 +4,13 @@
 
     <string name="tagline">You\'re gonna die soon, don\'t waste it.</string>
 
-    <string name="setup_title">Setup</string>
+    <string name="back">Back</string>
+
     <string name="setup_accessibility">Accessibility</string>
     <string name="setup_accessibility_button">Turn on</string>
     <string name="setup_restricted">Restricted settings</string>
     <string name="setup_restricted_hint">Only if Accessibility is greyed out</string>
     <string name="setup_restricted_button">App info</string>
-    <string name="step_done">Done</string>
     <string name="step_missing">Not done</string>
     <string name="step_unknown">Cannot be checked</string>
 
@@ -39,7 +39,13 @@
     <string name="promise_intro">Stake money on keeping Mori on. Keep your promise and you pay nothing.</string>
     <string name="promise_amount">Amount</string>
     <string name="promise_days">Days</string>
-    <string name="promise_rules">You pay %1$s to Tasisoftware SRL, the company behind Mori, if you:\n• switch Mori off for more than an hour in total\n• uninstall Mori or clear its data\n• leave your phone off or offline and do not open Mori after the warning email\n• give up\n\nMori\'s switches and limits stay locked until the end.</string>
+    <string name="promise_rules">You pay %1$s to Tasisoftware SRL, the company behind Mori, if you:</string>
+    <string-array name="promise_rules_list">
+        <item>switch Mori off for more than an hour in total</item>
+        <item>uninstall Mori or clear its data</item>
+        <item>leave your phone off or offline and do not open Mori after the warning email</item>
+        <item>give up</item>
+    </string-array>
     <string name="promise_terms">Terms and refunds</string>
     <plurals name="promise_make">
         <item quantity="one">Promise %1$s for %2$d day</item>

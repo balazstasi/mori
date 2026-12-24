@@ -50,9 +50,9 @@ Mori was tested on a Samsung Galaxy S23 FE with Android 16 and Instagram 455, an
 1. Download `Mori-0.3.1.apk` from [Releases](https://github.com/balazstasi/mori/releases/latest) and open it. If Android asks, allow your browser or file manager to install apps.
 2. Open Mori. On Android 13 and newer, tap **App info** in the setup card, open the menu in the top corner and choose **Allow restricted settings**. Android asks for this for every app installed from outside an app store.
 3. Tap **Turn on** and switch on Mori in Accessibility.
-4. Pick what each app allows with its switches and scroll limit.
+4. Tap an app's row to pick what it allows and set a scroll limit.
 
-The setup card shows a check next to each step once it is done.
+The setup card disappears once Mori is on in Accessibility.
 
 Coming from Mori 0.2.1 or older? Version 0.3.0 has a new app ID, so Android cannot update the old app. Uninstall the old Mori first, then install the new one and turn it on again.
 
@@ -117,8 +117,9 @@ The rules are plain Kotlin and run in unit tests:
 - `Guard.kt` is the state machine that decides what to do about each screen, reel swipe and short.
 - `GuardService.kt` reads the active app's view tree on a worker thread and carries out what `Guard` decides.
 - `Overlays.kt` draws the covers and the counter.
-- `SettingsScreen.kt` is the settings screen in Jetpack Compose with Material 3.
-- `PromiseKeeper.kt` talks to the promise server, and `PromiseCard.kt` shows the promise. The server's `rules.ts` decides whether a promise was kept.
+- `SettingsScreen.kt` holds Home, navigation between screens and shared parts in Jetpack Compose with Material 3.
+- `AppScreen.kt` is the page for one app.
+- `PromiseKeeper.kt` talks to the promise server, and `PromiseScreen.kt` is the Promise page. The server's `rules.ts` decides whether a promise was kept.
 
 ## Build from source
 
@@ -158,4 +159,4 @@ Check these on a device after each change:
 
 GPL 3.0, see [LICENSE](LICENSE). Mori is inspired by [Curbox](https://github.com/curbox-app/curbox-android) (GPL 3.0), whose Instagram reel detection and DM reel handling showed how this can work.
 
-The settings screen shows the Instagram and YouTube icons from the apps installed on the phone, so this repository contains no third-party logos. The chat, play, block, hourglass and status icons are Material Symbols (Apache 2.0).
+Mori shows the Instagram and YouTube icons from the apps installed on the phone, so this repository contains no third-party logos. The chat, play, home, hourglass, lock, card, arrow and status icons are Material Symbols (Apache 2.0).

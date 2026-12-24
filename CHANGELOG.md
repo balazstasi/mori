@@ -8,6 +8,8 @@
 
 ### Changed
 
+- Home now lists one row per app (name, what is blocked or today's count, and an on/off switch) and a Promise row, instead of one scrolling screen. Tapping a row opens that app's settings or Promise on its own page.
+- The setup card only shows on Home while Mori is off in Accessibility, and disappears once it is on. While a promise runs, locked switches stay visibly on with a lock icon.
 - Mori now has the internet permission. It only uses it for Promise, to add a card and make promises.
 
 ## 0.3.1 (2026-12-22)
