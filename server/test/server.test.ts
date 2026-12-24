@@ -275,7 +275,7 @@ test('the terms show the company, stay a draft without it, and block real money 
   assert.match((await web('https://promise.test/terms')).text, /Draft, not in force yet[^]*\[CUI\]/)
   env.STRIPE_KEY = 'sk_live_x'
   assert.equal((await create()).code, 503)
-  Object.assign(env, { COMPANY_ADDRESS: 'Street 1', COMPANY_REGISTER_NUMBER: 'J1', COMPANY_CUI: '123', COMPANY_PHONE: '+40' })
+  Object.assign(env, { CONTACT_EMAIL: 'help@mori.test', COMPANY_ADDRESS: 'Street 1', COMPANY_REGISTER_NUMBER: 'J1', COMPANY_CUI: '123', COMPANY_PHONE: '+40' })
   assert.equal((await create()).code, 201)
   assert.doesNotMatch((await web('https://promise.test/terms')).text, /Draft|\[/)
 })

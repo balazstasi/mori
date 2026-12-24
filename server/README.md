@@ -51,7 +51,21 @@ Then run `scripts/install-debug.sh` in the project root with an emulator open. D
 6. **Google Play** has its own rules. Its [payments policy](https://support.google.com/googleplay/android-developer/answer/9858738) forbids leading people to other ways to pay for in-app features. This matters only if Mori goes there.
 7. Holds are assumed to last seven days, the usual time for cards. The server reads the real limit of each card and refuses the ones that are too short.
 
+## The test server
+
+`https://mori-promise.balazstasi.workers.dev` runs this code with a Stripe **test** key, so no real money moves. Released Mori builds do not use it. To try it, build an app that does:
+
+```bash
+./gradlew assembleDebug -Pmori.promiseUrl=https://mori-promise.balazstasi.workers.dev
+```
+
+Pay with the card `4242 4242 4242 4242`, any later date and any code. Until a domain is verified in Resend, emails only reach the owner of the Resend account, so use that address on the payment page. With any other address nobody gets warned, and the hold is released.
+
+`npm run deploy` puts a new version online.
+
 ## Set it up
+
+The test server has done steps 1 to 3, except for the domain and the company details.
 
 1. **Stripe.** Create an account at [stripe.com](https://stripe.com). Stay in test mode and copy the secret key that starts with `sk_test_`. Put it into `.dev.vars`, remove `STRIPE_URL` there, and try a promise with the test card `4242 4242 4242 4242`.
 2. **Resend.** Create an account at [resend.com](https://resend.com), verify a domain you own, and create an API key.

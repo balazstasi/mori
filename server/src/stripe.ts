@@ -20,7 +20,9 @@ export interface Env {
 }
 
 export const missingDetails = (env: Env) =>
-  (['CONTACT_EMAIL', 'COMPANY_ADDRESS', 'COMPANY_REGISTER_NUMBER', 'COMPANY_CUI', 'COMPANY_PHONE'] as const).filter((name) => !env[name])
+  (['CONTACT_EMAIL', 'COMPANY_ADDRESS', 'COMPANY_REGISTER_NUMBER', 'COMPANY_CUI', 'COMPANY_PHONE'] as const).filter(
+    (name) => !env[name] || env[name].endsWith('@example.com'),
+  )
 
 interface PaymentIntent {
   id: string
